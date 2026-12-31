@@ -176,6 +176,27 @@ app.post("/api/agents/run", ownerOnly, async (req, res) => {
   }
 });
 
+
+app.post("/api/voice/command", ownerOnly, async (req, res) => {
+  const prompt = String(req.body?.text || "").trim().slice(0, 8000);
+  if (!prompt) return res.status(400).json({ error: "I did not catch a command. Please speak again." });
+  const agentId = chooseAgent(prompt);
+  const agent = agents.find(item => item.id === agentId);
+  const provider = providerKeys.gemini ? "gemini" : "claude";
+  const model = provider === "gemini" ? providerModels.gemini : providerModels.anthropic;
+  const system = "You are " + agent.name + " in NETHEREX AI HQ. Role: " + agent.role + ". You are speaking directly to the owner. Understand Bengali and English. Reply naturally in the same language as the owner, concise but expert. The owner expects a capable agent team, not generic chatbot filler. If a request requires tools or external access that are not connected, say so clearly and give the next concrete step. Never claim to have edited files, published content, controlled apps, or completed external work unless an available tool actually did it. For a task you can perform through reasoning, do it now instead of merely asking how to help.";
+  try {
+    const output = provider === "gemini"
+      ? await callGemini(providerKeys.gemini, model, system, prompt)
+      : await callClaude(providerKeys.anthropic, model, system, prompt);
+    const message = { id: randomUUID(), agentId, agentName: agent.name, provider, model, text: output, createdAt: new Date().toISOString() };
+    messages.push(message);
+    if (messages.length > 100) messages.shift();
+    io.emit("agent:reply", message);
+    res.json({ ok: true, message });
+  } catch (error) { res.status(502).json({ error: error.message || "Voice command failed." }); }
+});
+
 io.on("connection", socket => socket.emit("hq:connected", { at: new Date().toISOString() }));
 const port = Number(process.env.PORT || 10000);
 httpServer.listen(port, "0.0.0.0", () => console.log("NETHEREX AI HQ listening on :" + port));
