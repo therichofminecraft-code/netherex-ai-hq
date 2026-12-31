@@ -1,38 +1,37 @@
 # NETHEREX AI HQ
 
-A cloud-hosted command dashboard and planned AI agent team for the NETHEREX workspace.
+A Render-hosted AI command dashboard and early agent workspace.
 
 ## Deploy on Render
 
-This repository includes a Render Blueprint file. In Render:
+1. Create a new Blueprint and connect this GitHub repository.
+2. Render reads render.yaml and creates the Node web service.
+3. Wait for deployment and open the generated .onrender.com URL.
+4. On first visit, enter at least one Gemini or Claude API key in the setup screen. The server verifies the key and opens HQ.
 
-1. Create a new **Blueprint** and connect this GitHub repository.
-2. Render reads `render.yaml` and creates the Node web service.
-3. Open the service's **Environment** settings and set `OWNER_TOKEN` to a long, unique secret.
-4. Deploy, then open the generated `.onrender.com` URL and enter the same owner token.
+No API key needs to be added to GitHub or Render Environment variables for this in-memory setup flow.
 
-Do not put your owner token in GitHub or share it in chat.
+## Credential handling
 
-## Current implementation
+- API keys are submitted to the backend over HTTPS and are not embedded in frontend JavaScript.
+- The backend keeps keys and the owner session in process memory only.
+- Restarting, redeploying, or restarting after sleep clears keys and session. Run setup again with your key(s).
+- Keys are not persisted to a database or disk.
+- The public Render URL is not private by itself. Anyone who reaches an unconfigured setup page may attempt first-time setup. Do not share the URL publicly; a separate access-control layer is recommended.
 
-- Node.js + Express web service, configured to bind to Render's `PORT` and `0.0.0.0`.
-- Health endpoint at `/api/health`.
-- Owner-token-protected overview and task APIs.
-- Browser dashboard with owner unlock, task creation, and Socket.IO live updates.
-- Five initial agent role definitions.
+## Implemented
 
-## Important limitations
+- Render Blueprint and Express server.
+- First-time provider setup and API key verification.
+- Five agent role definitions.
+- Text task execution through Gemini or Claude.
+- Owner-session protected APIs and live task updates.
 
-This is the Render-ready foundation, **not yet a fully autonomous AI team**. The agents are currently role definitions only: Gemini/Claude model calls, agent-to-agent orchestration, video processing, thumbnail generation, voice, social-platform OAuth/publishing, approval workflows, and background job execution still need to be implemented and tested.
+## Not yet implemented
 
-Tasks and messages currently live in process memory. They will be cleared when the service restarts or redeploys. Persistent storage/database integration is a later step; Render's local filesystem should not be treated as permanent storage on a free web service.
+The five roles are not yet full autonomous workers. Video editing/rendering, thumbnail generation, YouTube/Instagram/TikTok/Facebook OAuth publishing, voice conversations, durable job queues, persistent task history, and agent-to-agent orchestration still need separate integrations and testing. A queued task is not automatically executed; use the agent task runner for current text-based AI execution.
 
 ## Local development
 
-```bash
-npm install
-cp .env.example .env
-npm start
-```
-
-Set a private `OWNER_TOKEN` in `.env` before using protected API routes.
+    npm install
+    npm start
