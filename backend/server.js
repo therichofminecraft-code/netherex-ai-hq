@@ -24,6 +24,20 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(frontendDir));
 
+
+function chooseAgent(text) {
+  const value = String(text || "").toLowerCase();
+  const rules = [
+    ["editor", /video|edit|ভিডিও|এডিট|কাট|সিন|ক্লিপ|সাবটাইটেল|subtitle/],
+    ["thumbnail", /thumbnail|thumb|থাম্বনেইল|কভার|cover image/],
+    ["publisher", /publish|upload|post|পাবলিশ|আপলোড|পোস্ট|ইউটিউব|youtube|facebook|instagram|tiktok/],
+    ["coding", /code|coding|website|web site|bug|program|plugin|কোড|ওয়েবসাইট|ওয়েবসাইট|বাগ|প্রোগ্রাম|প্লাগইন/],
+    ["analysis", /analy|research|report|plan|strategy|বিশ্লেষণ|রিসার্চ|রিপোর্ট|পরিকল্পনা|প্ল্যান/]
+  ];
+  for (const [id, pattern] of rules) if (pattern.test(value)) return id;
+  return "analysis";
+}
+
 function ownerOnly(req, res, next) {
   if (!configured || !ownerSession) return res.status(428).json({ error: "Complete first-time AI setup." });
   const supplied = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -92,7 +106,6 @@ async function callClaude(key, model, system, prompt) {
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "NETHEREX AI HQ", configured }));
 app.get("/api/setup/status", (_req, res) => res.json({ configured }));
 app.post("/api/setup", async (req, res) => {
-  if (configured) return res.status(409).json({ error: "HQ is already configured. Restart the Render service to enter keys again." });
   const gemini = String(req.body?.geminiKey || "").trim();
   const anthropic = String(req.body?.claudeKey || "").trim();
   if (!gemini && !anthropic) return res.status(400).json({ error: "Enter at least one API key." });
