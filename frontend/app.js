@@ -42,8 +42,8 @@ function showDashboard(data) {
   renderTasks();
   const providerSelect = $("#provider-choice");
   providerSelect.innerHTML = "";
-  if (data.providers.gemini) providerSelect.add(new Option("Gemini 2.5 Flash", "gemini"));
-  if (data.providers.claude) providerSelect.add(new Option("Claude Haiku", "claude"));
+  if (data.providers.gemini) providerSelect.add(new Option("Gemini (auto: " + data.models.gemini + ")", "gemini"));
+  if (data.providers.claude) providerSelect.add(new Option("Claude (auto: " + data.models.claude + ")", "claude"));
   statusNode.textContent = "AI HQ READY";
 }
 async function finishSetup(token) {
