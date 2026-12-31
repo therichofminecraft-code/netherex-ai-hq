@@ -11,14 +11,33 @@
   <main class="shell">
     <header><div class="eyebrow">NETHEREX / COMMAND</div><h1>AI Headquarters</h1><p>One workspace. Five specialist agents.</p></header>
     <section class="stats"><article><span>AGENTS</span><strong>05</strong></article><article><span>MODE</span><strong>CLOUD HQ</strong></article><article><span>STATUS</span><strong id="system-status" class="live">CONNECTING</strong></article></section>
-    <section class="work" id="owner-access">
-      <div class="section-head"><h2>Owner access</h2><span>PRIVATE</span></div>
-      <form id="login-form"><input id="owner-token" type="password" autocomplete="current-password" placeholder="Enter your owner token" required><button type="submit">Unlock HQ</button></form>
-      <p id="login-status" class="muted" role="status">Enter the OWNER_TOKEN configured in your Render service.</p>
+    <section class="work" id="setup-panel">
+      <div class="section-head"><h2>First-time AI setup</h2><span>PRIVATE SESSION</span></div>
+      <p class="muted">Enter at least one API key. The server verifies it before opening HQ.</p>
+      <form id="setup-form">
+        <input id="gemini-key" type="password" autocomplete="off" placeholder="Gemini API Key (optional)">
+        <input id="claude-key" type="password" autocomplete="off" placeholder="Claude API Key (optional)">
+        <button id="setup-submit" type="submit">Verify keys &amp; start HQ</button>
+      </form>
+      <p id="setup-status" class="muted" role="status">Keys are sent to the server and are never embedded in frontend code or GitHub.</p>
     </section>
-    <section><div class="section-head"><h2>Agent team</h2><span>INITIAL ROSTER</span></div><div id="agents" class="agents"></div></section>
-    <section class="work"><div class="section-head"><h2>Task queue</h2><span>OWNER CONTROL</span></div><form id="task-form"><input id="task-title" placeholder="Give the team a task..." maxlength="500" required disabled><button id="task-submit" type="submit" disabled>Add task</button></form><div id="tasks" class="tasks"><p class="muted">Unlock owner access to view tasks.</p></div></section>
-    <footer>Cloud-ready foundation · AI execution and external publishing integrations are not enabled yet.</footer>
+    <section id="dashboard" hidden>
+      <section><div class="section-head"><h2>Agent team</h2><span>CONNECTED ROSTER</span></div><div id="agents" class="agents"></div></section>
+      <section class="work">
+        <div class="section-head"><h2>Assign an agent</h2><span>AI TASK RUNNER</span></div>
+        <form id="agent-form">
+          <select id="agent-choice" aria-label="Choose agent">
+            <option value="analysis">Analysis Bot</option><option value="editor">Editor Bot</option><option value="thumbnail">Thumbnail Bot</option><option value="publisher">Publisher Bot</option><option value="coding">Coding Bot</option>
+          </select>
+          <select id="provider-choice" aria-label="Choose AI provider"></select>
+          <textarea id="agent-prompt" rows="4" maxlength="8000" placeholder="Describe what you want this agent to do..." required></textarea>
+          <button id="agent-submit" type="submit">Run agent task</button>
+        </form>
+        <div id="agent-output" class="tasks"><p class="muted">Agent responses will appear here.</p></div>
+      </section>
+      <section class="work"><div class="section-head"><h2>Task queue</h2><span>OWNER CONTROL</span></div><form id="task-form"><input id="task-title" placeholder="Add a task to the queue..." maxlength="500" required><button id="task-submit" type="submit">Add task</button></form><div id="tasks" class="tasks"><p class="muted">No tasks yet.</p></div></section>
+    </section>
+    <footer>API keys are held in server memory only. Restart/redeploy clears them and requires setup again. Media editing and social publishing workers are not implemented yet.</footer>
   </main>
   <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
 </body>
