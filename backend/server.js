@@ -33,7 +33,7 @@ function ownerOnly(req, res, next) {
 }
 
 async function verifyGemini(key) {
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with exactly NETHEREX_OK" }] }] }),
@@ -100,7 +100,7 @@ app.post("/api/agents/run", ownerOnly, async (req, res) => {
   try {
     let output = "";
     if (provider === "gemini" && providerKeys.gemini) {
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": providerKeys.gemini },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ parts: [{ text: prompt }] }] }),
