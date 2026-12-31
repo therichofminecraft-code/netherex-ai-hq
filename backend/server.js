@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import helmet from "helmet";
 import { createServer } from "node:http";
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { Server } from "socket.io";
@@ -18,6 +18,7 @@ let providerKeys = { gemini: "", anthropic: "" };
 let providerModels = { gemini: "", anthropic: "" };
 let ownerSession = "";
 let configured = false;
+let credentialFingerprint = "";
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -109,6 +110,8 @@ app.post("/api/setup", async (req, res) => {
   const gemini = String(req.body?.geminiKey || "").trim();
   const anthropic = String(req.body?.claudeKey || "").trim();
   if (!gemini && !anthropic) return res.status(400).json({ error: "Enter at least one API key." });
+  const fingerprint = createHash("sha256").update(gemini + "\\0" + anthropic).digest("hex");
+  if (configured && credentialFingerprint && fingerprint !== credentialFingerprint) return res.status(409).json({ error: "HQ is already connected with a different key. Only the original saved key can restore this session." });
   try {
     const detected = { gemini: "", anthropic: "" };
     if (gemini) {
@@ -121,6 +124,7 @@ app.post("/api/setup", async (req, res) => {
     }
     providerKeys = { gemini, anthropic };
     providerModels = detected;
+    credentialFingerprint = fingerprint;
     ownerSession = randomUUID() + randomUUID();
     configured = true;
     res.json({ ok: true, token: ownerSession, models: { gemini: detected.gemini || null, claude: detected.anthropic || null } });
