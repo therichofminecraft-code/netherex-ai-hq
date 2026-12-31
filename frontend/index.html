@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NETHEREX AI HQ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header><div class="eyebrow">NETHEREX / COMMAND</div><h1>AI Headquarters</h1><p>One workspace. Five specialist agents.</p></header>
+    <section class="stats"><article><span>AGENTS</span><strong>05</strong></article><article><span>MODE</span><strong>HQ</strong></article><article><span>STATUS</span><strong class="live">ONLINE UI</strong></article></section>
+    <section><div class="section-head"><h2>Agent team</h2><span>INITIAL ROSTER</span></div><div id="agents" class="agents"></div></section>
+    <section class="work"><div class="section-head"><h2>Task queue</h2><span>OWNER CONTROL</span></div><form id="task-form"><input id="task-title" placeholder="Give the team a task..." required><button>Add task</button></form><div id="tasks" class="tasks"><p class="muted">No tasks yet.</p></div></section>
+    <footer>Prototype build · AI execution and external integrations are not enabled yet.</footer>
+  </main>
+  <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body>
+</html>
