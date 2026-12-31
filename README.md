@@ -1,37 +1,29 @@
 # NETHEREX AI HQ
 
-A Render-hosted AI command dashboard and early agent workspace.
+A private Render-hosted AI operations dashboard with voice-first command input.
 
-## Deploy on Render
+## Deploy
 
-1. Create a new Blueprint and connect this GitHub repository.
-2. Render reads render.yaml and creates the Node web service.
-3. Wait for deployment and open the generated .onrender.com URL.
-4. On first visit, enter at least one Gemini or Claude API key in the setup screen. The server verifies the key and opens HQ.
+Connect this repository to Render as a Blueprint and deploy the latest commit. Open the HTTPS service URL, enter a Gemini or Claude API key once, and allow the provider connection check to complete.
 
-No API key needs to be added to GitHub or Render Environment variables for this in-memory setup flow.
+## API key persistence
 
-## Credential handling
+The key is stored in this browser's localStorage so the same browser can restore the server session after a page refresh or Render restart. It is sent to the backend over HTTPS and is never included in frontend source or GitHub. This is browser-specific: another device/browser needs its own key entry. Anyone with access to this browser profile can potentially access the stored key; use a private device and do not share the dashboard URL.
 
-- API keys are submitted to the backend over HTTPS and are not embedded in frontend JavaScript.
-- The backend keeps keys and the owner session in process memory only.
-- Restarting, redeploying, or restarting after sleep clears keys and session. Run setup again with your key(s).
-- Keys are not persisted to a database or disk.
-- The public Render URL is not private by itself. Anyone who reaches an unconfigured setup page may attempt first-time setup. Do not share the URL publicly; a separate access-control layer is recommended.
+The server keeps the active key in memory. When Render restarts, the browser silently resubmits its saved key and reinitializes the server. Clearing site data removes the saved key.
 
-## Implemented
+## Voice interface
 
-- Render Blueprint and Express server.
-- First-time provider setup and API key verification.
-- Five agent role definitions.
-- Text task execution through Gemini or Claude.
-- Owner-session protected APIs and live task updates.
+The dashboard uses browser speech recognition for microphone input and browser speech synthesis for spoken responses. Bangla and English recognition can be switched. Browser support varies; microphone permission and HTTPS are required. This is a voice-command interface using the selected Gemini/Claude text model, not yet a native full-duplex Gemini Live speech-to-speech session.
 
-## Not yet implemented
+## Current capabilities
 
-The five roles are not yet full autonomous workers. Video editing/rendering, thumbnail generation, YouTube/Instagram/TikTok/Facebook OAuth publishing, voice conversations, durable job queues, persistent task history, and agent-to-agent orchestration still need separate integrations and testing. A queued task is not automatically executed; use the agent task runner for current text-based AI execution.
+- Automatic Gemini/Claude model discovery.
+- Five specialist role profiles and basic intent routing for voice commands.
+- Spoken responses and text transcript.
+- Server-side API calls; keys are not exposed to frontend JavaScript.
+- In-memory task/activity state.
 
-## Local development
+## Still to build for full autonomy
 
-    npm install
-    npm start
+Native Gemini Live audio streaming, interruptible speech-to-speech, real agent-to-agent delegation, persistent task database, video editing worker, thumbnail image generation, and social-platform OAuth publishing are not yet implemented. Browser speech recognition support depends on the browser/device.
