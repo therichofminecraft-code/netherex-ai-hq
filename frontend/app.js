@@ -1,119 +1,34 @@
-const roster = [
-  ["Analysis Bot","Research, planning and reporting"],
-  ["Editor Bot","Video editing workflow and quality checks"],
-  ["Thumbnail Bot","Thumbnail concepts and review"],
-  ["Publisher Bot","Publishing preparation and approvals"],
-  ["Coding Bot","Software development and maintenance"]
+const roster=[
+ ["AN","Analysis","Research · Strategy"],
+ ["ED","Editor","Video production"],
+ ["TH","Thumbnail","Visual concepts"],
+ ["PU","Publisher","Distribution"],
+ ["CO","Coding","Engineering"]
 ];
-const $ = selector => document.querySelector(selector);
-const statusNode = $("#system-status");
-const setupPanel = $("#setup-panel");
-const setupForm = $("#setup-form");
-const setupStatus = $("#setup-status");
-const setupButton = $("#setup-submit");
-const dashboard = $("#dashboard");
-const tasksNode = $("#tasks");
-const outputNode = $("#agent-output");
-let ownerToken = sessionStorage.getItem("netherex_owner_token") || "";
-let tasks = [];
+const $=s=>document.querySelector(s);
+const statusNode=$("#system-status"),setupPanel=$("#setup-panel"),setupForm=$("#setup-form"),setupStatus=$("#setup-status"),setupButton=$("#setup-submit"),dashboard=$("#dashboard");
+const outputNode=$("#agent-output"),transcriptNode=$("#transcript"),micButton=$("#mic-button"),voiceState=$("#voice-state"),micCaption=$("#mic-caption");
+let ownerToken=localStorage.getItem("netherex_owner_token")||"";
+let savedGemini=localStorage.getItem("netherex_gemini_key")||"";
+let savedClaude=localStorage.getItem("netherex_claude_key")||"";
+let tasks=[],recognition=null,listening=false,busy=false,language="bn-BD";
 
-function headers() {
-  return { "Content-Type": "application/json", ...(ownerToken ? { Authorization: "Bearer " + ownerToken } : {}) };
-}
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
-}
-async function api(path, options = {}) {
-  const response = await fetch(path, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Request failed (" + response.status + ")");
-  return data;
-}
-function renderTasks() {
-  tasksNode.innerHTML = tasks.length
-    ? tasks.map(task => '<div class="task">' + escapeHtml(task.title) + ' <span class="muted">· ' + escapeHtml(task.status) + '</span></div>').join("")
-    : '<p class="muted">No tasks yet.</p>';
-}
-function showDashboard(data) {
-  setupPanel.hidden = true;
-  dashboard.hidden = false;
-  $("#agents").innerHTML = roster.map(([name, role]) => '<article class="agent"><b><i class="dot"></i>' + name + '</b><small>' + role + '</small></article>').join("");
-  tasks = data.tasks || [];
-  renderTasks();
-  const providerSelect = $("#provider-choice");
-  providerSelect.innerHTML = "";
-  if (data.providers.gemini) providerSelect.add(new Option("Gemini (auto: " + data.models.gemini + ")", "gemini"));
-  if (data.providers.claude) providerSelect.add(new Option("Claude (auto: " + data.models.claude + ")", "claude"));
-  statusNode.textContent = "AI HQ READY";
-}
-async function finishSetup(token) {
-  ownerToken = token;
-  sessionStorage.setItem("netherex_owner_token", token);
-  showDashboard(await api("/api/overview"));
-}
-setupForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  setupButton.disabled = true;
-  setupStatus.textContent = "Verifying API keys. Please wait...";
-  try {
-    const result = await api("/api/setup", { method: "POST", body: JSON.stringify({
-      geminiKey: $("#gemini-key").value.trim(),
-      claudeKey: $("#claude-key").value.trim()
-    }) });
-    $("#gemini-key").value = "";
-    $("#claude-key").value = "";
-    setupStatus.textContent = "Provider checks passed. Starting your AI HQ...";
-    await finishSetup(result.token);
-  } catch (error) {
-    setupStatus.textContent = error.message;
-  } finally { setupButton.disabled = false; }
-});
-$("#task-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const input = $("#task-title");
-  const button = $("#task-submit");
-  button.disabled = true;
-  try {
-    const task = await api("/api/tasks", { method: "POST", body: JSON.stringify({ title: input.value.trim() }) });
-    tasks.unshift(task);
-    renderTasks();
-    input.value = "";
-  } catch (error) { statusNode.textContent = error.message; }
-  finally { button.disabled = false; }
-});
-$("#agent-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("#agent-submit");
-  button.disabled = true;
-  outputNode.textContent = "Agent is working...";
-  try {
-    const result = await api("/api/agents/run", { method: "POST", body: JSON.stringify({
-      agentId: $("#agent-choice").value,
-      provider: $("#provider-choice").value,
-      prompt: $("#agent-prompt").value.trim()
-    }) });
-    const message = result.message;
-    outputNode.innerHTML = '<div class="task"><b>' + escapeHtml(message.agentName) + ' · ' + escapeHtml(message.provider) + '</b><p>' + escapeHtml(message.text).replace(/\n/g, "<br>") + '</p></div>';
-  } catch (error) { outputNode.textContent = error.message; }
-  finally { button.disabled = false; }
-});
-fetch("/api/health").then(response => response.json()).then(data => {
-  statusNode.textContent = "SERVER ONLINE";
-  if (data.configured && ownerToken) {
-    api("/api/overview").then(showDashboard).catch(() => {
-      sessionStorage.removeItem("netherex_owner_token");
-      ownerToken = "";
-      setupStatus.textContent = "Server restarted. Enter your API key(s) again.";
-    });
-  } else if (data.configured) {
-    setupStatus.textContent = "This server is already configured in another active session. Refresh if you just completed setup.";
-  }
-}).catch(() => { statusNode.textContent = "OFFLINE"; });
-if (window.io) {
-  const socket = io();
-  socket.on("connect", () => { if (statusNode.textContent !== "AI HQ READY") statusNode.textContent = "SERVER ONLINE"; });
-  socket.on("disconnect", () => { statusNode.textContent = "RECONNECTING"; });
-  socket.on("task:created", task => {
-    if (ownerToken && !tasks.some(item => item.id === task.id)) { tasks.unshift(task); tasks = tasks.slice(0, 100); renderTasks(); }
-  });
-}
+function headers(){return {"Content-Type":"application/json",...(ownerToken?{Authorization:"Bearer "+ownerToken}:{})};}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Request failed ("+r.status+")");return d;}
+function setVoiceState(label,active=false){voiceState.innerHTML="<i></i> "+escapeHtml(label.toUpperCase());voiceState.classList.toggle("active",active);micButton.classList.toggle("listening",active);}
+function speak(text){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=/[\u0980-\u09FF]/.test(text)?"bn-BD":"en-US";utterance.rate=1;utterance.pitch=1;window.speechSynthesis.speak(utterance);}
+function renderTasks(){const node=$("#tasks");$("#task-count").textContent=tasks.length+" ITEMS";node.innerHTML=tasks.length?tasks.slice(0,8).map(t=>'<div class="task-row"><span>'+escapeHtml(t.title)+'</span><small>'+escapeHtml(t.status)+'</small></div>').join(""):"No tasks recorded yet.";}
+function showDashboard(data){setupPanel.hidden=true;dashboard.hidden=false;$("#agents").innerHTML=roster.map(([initial,name,role])=>'<div class="team-member"><span class="agent-initial">'+initial+'</span><div><b>'+name+'</b><small>'+role+'</small></div><i class="agent-indicator"></i></div>').join("");tasks=data.tasks||[];renderTasks();const names=[];if(data.providers.gemini)names.push("Gemini · "+data.models.gemini);if(data.providers.claude)names.push("Claude · "+data.models.claude);$("#model-pill").textContent=names.join("  /  ")||"AI CONNECTED";statusNode.textContent="SYSTEM ONLINE";}
+async function establish(gemini,claude){const result=await api("/api/setup",{method:"POST",body:JSON.stringify({geminiKey:gemini,claudeKey:claude})});ownerToken=result.token;localStorage.setItem("netherex_owner_token",ownerToken);if(gemini)localStorage.setItem("netherex_gemini_key",gemini);if(claude)localStorage.setItem("netherex_claude_key",claude);showDashboard(await api("/api/overview"));}
+async function restoreCredentials(){if(!savedGemini&&!savedClaude)return false;setupStatus.textContent="Restoring your saved API connection…";try{const health=await fetch("/api/health").then(r=>r.json());if(health.configured&&ownerToken){try{showDashboard(await api("/api/overview"));return true;}catch{}}if(!health.configured||savedGemini||savedClaude){await establish(savedGemini,savedClaude);return true;}}catch(e){setupStatus.textContent="Could not restore connection: "+e.message;}return false;}
+setupForm.addEventListener("submit",async e=>{e.preventDefault();setupButton.disabled=true;setupStatus.textContent="Detecting available models and verifying your key…";const g=$("#gemini-key").value.trim(),c=$("#claude-key").value.trim();try{await establish(g,c);$("#gemini-key").value="";$("#claude-key").value="";}catch(err){setupStatus.textContent=err.message;}finally{setupButton.disabled=false;}});
+async function runCommand(text){if(busy)return;busy=true;setVoiceState("Thinking");micCaption.textContent="PROCESSING COMMAND";transcriptNode.textContent=text;outputNode.textContent="Your specialist is working…";try{const result=await api("/api/voice/command",{method:"POST",body:JSON.stringify({text})});const m=result.message;$("#response-agent").textContent=m.agentName;$("#response-provider").textContent=m.provider.toUpperCase()+" · "+m.model;outputNode.textContent=m.text;speak(m.text);setVoiceState("Response ready");}catch(e){outputNode.textContent=e.message;speak(e.message);setVoiceState("Needs attention");}finally{busy=false;micCaption.textContent="TAP TO SPEAK";}}
+function startListening(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SpeechRecognition){setVoiceState("Voice input unavailable");micCaption.textContent="USE CHROME OR TYPE INSTEAD";$("#text-form").hidden=false;return;}if(listening){recognition?.stop();return;}recognition=new SpeechRecognition();recognition.lang=language;recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;setVoiceState("Listening",true);micCaption.textContent="I'M LISTENING · TAP TO STOP";transcriptNode.textContent="Listening…";};recognition.onresult=e=>{let finalText="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}transcriptNode.textContent=finalText||interim;if(finalText.trim())runCommand(finalText.trim());};recognition.onerror=e=>{setVoiceState("Microphone "+e.error);micCaption.textContent="TAP TO TRY AGAIN";};recognition.onend=()=>{listening=false;if(!busy&&voiceState.textContent.includes("LISTENING"))setVoiceState("Standby");if(!busy)micCaption.textContent="TAP TO SPEAK";};try{recognition.start();}catch(e){setVoiceState("Microphone unavailable");}}
+micButton.addEventListener("click",()=>{if("speechSynthesis"in window)window.speechSynthesis.cancel();startListening();});
+$("#language-button").addEventListener("click",()=>{language=language==="bn-BD"?"en-US":"bn-BD";$("#language-button").textContent=language==="bn-BD"?"বাংলা · BN":"English · EN";});
+$("#stop-speaking").addEventListener("click",()=>{if("speechSynthesis"in window)window.speechSynthesis.cancel();if(listening)recognition?.stop();setVoiceState("Standby");});
+$("#text-toggle").addEventListener("click",()=>{$("#text-form").hidden=!$("#text-form").hidden;});
+$("#text-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#command-text").value.trim();if(v){$("#command-text").value="";runCommand(v);}});
+fetch("/api/health").then(r=>r.json()).then(async d=>{statusNode.textContent="SERVER ONLINE";const restored=await restoreCredentials();if(!restored&&!d.configured){setupPanel.hidden=false;}else if(!restored&&d.configured){setupStatus.textContent="This server is configured. Reload after the owner session is restored, or clear local site data only if you intend to reconnect.";}}).catch(()=>statusNode.textContent="SERVER OFFLINE");
+if(window.io){const socket=io();socket.on("task:created",task=>{if(!tasks.some(t=>t.id===task.id)){tasks.unshift(task);renderTasks();}});}
