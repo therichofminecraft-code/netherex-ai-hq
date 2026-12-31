@@ -26,7 +26,7 @@ app.use(express.static(frontendDir));
 
 function ownerOnly(req, res, next) {
   if (!configured || !ownerSession) return res.status(428).json({ error: "Complete first-time AI setup." });
-  const supplied = String(req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  const supplied = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   const a = Buffer.from(supplied), b = Buffer.from(ownerSession);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return res.status(401).json({ error: "Owner session is invalid. Refresh and set up again." });
   next();
@@ -86,7 +86,7 @@ async function callClaude(key, model, system, prompt) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error?.message || "Claude request failed (" + response.status + ").");
-  return data.content?.filter(item => item.type === "text").map(item => item.text).join("\\n") || "No text response.";
+  return data.content?.filter(item => item.type === "text").map(item => item.text).join("\n") || "No text response.";
 }
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, name: "NETHEREX AI HQ", configured }));
