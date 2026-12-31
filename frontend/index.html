@@ -3,16 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
   <title>NETHEREX AI HQ</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="shell">
     <header><div class="eyebrow">NETHEREX / COMMAND</div><h1>AI Headquarters</h1><p>One workspace. Five specialist agents.</p></header>
-    <section class="stats"><article><span>AGENTS</span><strong>05</strong></article><article><span>MODE</span><strong>HQ</strong></article><article><span>STATUS</span><strong class="live">ONLINE UI</strong></article></section>
+    <section class="stats"><article><span>AGENTS</span><strong>05</strong></article><article><span>MODE</span><strong>CLOUD HQ</strong></article><article><span>STATUS</span><strong id="system-status" class="live">CONNECTING</strong></article></section>
+    <section class="work" id="owner-access">
+      <div class="section-head"><h2>Owner access</h2><span>PRIVATE</span></div>
+      <form id="login-form"><input id="owner-token" type="password" autocomplete="current-password" placeholder="Enter your owner token" required><button type="submit">Unlock HQ</button></form>
+      <p id="login-status" class="muted" role="status">Enter the OWNER_TOKEN configured in your Render service.</p>
+    </section>
     <section><div class="section-head"><h2>Agent team</h2><span>INITIAL ROSTER</span></div><div id="agents" class="agents"></div></section>
-    <section class="work"><div class="section-head"><h2>Task queue</h2><span>OWNER CONTROL</span></div><form id="task-form"><input id="task-title" placeholder="Give the team a task..." required><button>Add task</button></form><div id="tasks" class="tasks"><p class="muted">No tasks yet.</p></div></section>
-    <footer>Prototype build · AI execution and external integrations are not enabled yet.</footer>
+    <section class="work"><div class="section-head"><h2>Task queue</h2><span>OWNER CONTROL</span></div><form id="task-form"><input id="task-title" placeholder="Give the team a task..." maxlength="500" required disabled><button id="task-submit" type="submit" disabled>Add task</button></form><div id="tasks" class="tasks"><p class="muted">Unlock owner access to view tasks.</p></div></section>
+    <footer>Cloud-ready foundation · AI execution and external publishing integrations are not enabled yet.</footer>
   </main>
   <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
 </body>
