@@ -1,29 +1,36 @@
 # NETHEREX AI HQ
 
-A private Render-hosted AI operations dashboard with voice-first command input.
+A private, mobile-first, voice-command AI operations workspace for five named specialist agents.
 
 ## Deploy
 
-Connect this repository to Render as a Blueprint and deploy the latest commit. Open the HTTPS service URL, enter a Gemini or Claude API key once, and allow the provider connection check to complete.
+Deploy the repository on Render as a Node web service or Blueprint. Open the HTTPS URL and provide at least one Gemini or Claude API key on the first visit.
 
-## API key persistence
+## One-time browser setup
 
-The key is stored in this browser's localStorage so the same browser can restore the server session after a page refresh or Render restart. It is sent to the backend over HTTPS and is never included in frontend source or GitHub. This is browser-specific: another device/browser needs its own key entry. Anyone with access to this browser profile can potentially access the stored key; use a private device and do not share the dashboard URL.
+The API key is stored in the current browser's localStorage and silently resubmitted after a refresh or server restart. It is not stored in GitHub or the server filesystem. Use the same private browser profile on the same device. Clearing site data, switching browsers/devices, or losing local browser storage means the key must be entered again.
 
-The server keeps the active key in memory. When Render restarts, the browser silently resubmits its saved key and reinitializes the server. Clearing site data removes the saved key.
+The active key and owner session are held in server memory. A Render restart clears server memory; the browser restores the connection automatically when it reconnects. This means a new device cannot restore the key unless the owner enters it there. Anyone with access to the browser profile can potentially access its localStorage; keep the device private.
 
-## Voice interface
+## Voice and agent personas
 
-The dashboard uses browser speech recognition for microphone input and browser speech synthesis for spoken responses. Bangla and English recognition can be switched. Browser support varies; microphone permission and HTTPS are required. This is a voice-command interface using the selected Gemini/Claude text model, not yet a native full-duplex Gemini Live speech-to-speech session.
+- Atlas — Chief Strategy Officer / analysis.
+- Riff — Post-production Director / video editing plans.
+- Pixel — Visual Creative Director / thumbnail concepts.
+- Nova — Distribution Lead / publishing preparation.
+- Forge — Principal Engineer / coding and debugging.
 
-## Current capabilities
+The dashboard uses browser speech recognition for microphone input and browser speech synthesis for spoken answers. It supports Bangla and English command recognition, with nickname-based agent routing. Actual spoken-language output depends on the speech voices installed in the user's browser/device. Chrome on HTTPS is recommended.
 
-- Automatic Gemini/Claude model discovery.
-- Five specialist role profiles and basic intent routing for voice commands.
-- Spoken responses and text transcript.
-- Server-side API calls; keys are not exposed to frontend JavaScript.
-- In-memory task/activity state.
+## Current implemented features
 
-## Still to build for full autonomy
+- Automatic Gemini and Claude model discovery from provider APIs.
+- API-key verification with a test generation request.
+- Five agent identities, nicknames, roles and personality prompts.
+- Voice command input, agent routing, text fallback and spoken response playback.
+- Mobile-first responsive interface, reduced-motion support and live task activity.
+- Server-side AI provider calls; API keys are not placed in frontend source or GitHub.
 
-Native Gemini Live audio streaming, interruptible speech-to-speech, real agent-to-agent delegation, persistent task database, video editing worker, thumbnail image generation, and social-platform OAuth publishing are not yet implemented. Browser speech recognition support depends on the browser/device.
+## Not yet implemented
+
+This is not yet a fully autonomous company. Native Gemini Live full-duplex audio, reliable Bangla neural TTS on devices without a Bangla system voice, real agent-to-agent delegation, durable task storage, video editing execution, thumbnail image generation, and social-platform OAuth publishing require additional services and implementation.
