@@ -1,34 +1,75 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d16"><title>NETHEREX AI HQ</title><link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <meta name="description" content="NETHEREX AI HQ — your private voice-first AI operations team.">
+  <title>NETHEREX — AI HQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <div class="app-shell">
-  <aside class="rail"><div class="brand-mark">N<span>X</span></div><div class="rail-line"></div><div class="rail-status"><i></i><span>HQ</span></div></aside>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="NETHEREX HQ home"><span class="brand-symbol">N<span>X</span></span><span class="brand-copy">NETHEREX <small>INTELLIGENCE HQ</small></span></a>
+    <div class="top-right"><span class="private-tag"><i></i> PRIVATE WORKSPACE</span><span class="system-state" id="system-status">CONNECTING</span></div>
+  </header>
+
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow">NETHEREX / PRIVATE INTELLIGENCE</div><h1>Command Center</h1></div><div class="top-status"><i></i><span id="system-status">CONNECTING</span></div></header>
-    <section class="setup-card" id="setup-panel">
-      <div class="eyebrow">INITIALIZE YOUR HQ</div><h2>Connect your intelligence.</h2><p>Provide at least one provider key. It will be remembered in this browser and restored automatically after a refresh or server restart.</p>
-      <form id="setup-form"><input id="gemini-key" type="password" autocomplete="off" placeholder="Gemini API key (recommended)"><input id="claude-key" type="password" autocomplete="off" placeholder="Claude API key (optional)"><button id="setup-submit" type="submit">Connect &amp; initialize <span>↗</span></button></form>
-      <div id="setup-status" class="setup-status" role="status">Credentials are sent securely to your server. Never share this private dashboard.</div>
+    <section class="setup-card" id="setup-panel" hidden>
+      <div class="eyebrow">FIRST-TIME INITIALIZATION</div>
+      <h1>Connect your<br><em>intelligence layer.</em></h1>
+      <p class="intro">Add at least one provider key. This browser remembers it and reconnects automatically after refreshes and server restarts.</p>
+      <form id="setup-form">
+        <label for="gemini-key">GOOGLE GEMINI API KEY</label>
+        <input id="gemini-key" type="password" autocomplete="off" placeholder="Paste Gemini key (recommended)">
+        <label for="claude-key">ANTHROPIC API KEY <span>OPTIONAL</span></label>
+        <input id="claude-key" type="password" autocomplete="off" placeholder="Paste Claude key">
+        <button id="setup-submit" class="primary-button" type="submit">Initialize headquarters <span>↗</span></button>
+      </form>
+      <p class="setup-status" id="setup-status" role="status">Keys are sent to your private server over HTTPS. Never share this browser profile.</p>
     </section>
+
     <section id="dashboard" hidden>
-      <div class="welcome-row"><div><div class="eyebrow">YOUR AI OPERATIONS TEAM</div><h2>Good to have you back.</h2><p>Five specialists. One command interface.</p></div><div class="model-pill" id="model-pill">AI CONNECTED</div></div>
-      <div class="team-strip" id="agents"></div>
-      <section class="voice-panel">
-        <div class="voice-head"><div><div class="eyebrow">VOICE COMMAND INTERFACE</div><h2>Speak. The team listens.</h2><p>Give instructions naturally in Bangla or English.</p></div><div class="voice-live" id="voice-state"><i></i> STANDBY</div></div>
-        <div class="voice-core"><button id="mic-button" class="mic-button" type="button" aria-label="Start voice command"><span class="mic-icon">●</span><span class="mic-rings"></span></button><div class="mic-caption" id="mic-caption">TAP TO SPEAK</div></div>
-        <div id="transcript" class="transcript">Your command will appear here…</div>
-        <div class="voice-controls"><button id="language-button" class="quiet-button" type="button">বাংলা · BN</button><button id="stop-speaking" class="quiet-button" type="button">Stop voice</button><button id="text-toggle" class="quiet-button" type="button">Type instead</button></div>
-        <form id="text-form" class="text-command" hidden><textarea id="command-text" rows="2" placeholder="Write a command…"></textarea><button type="submit">Send command ↗</button></form>
+      <section class="hero">
+        <div><div class="eyebrow">YOUR PRIVATE AI OPERATIONS TEAM</div><h1>Command<br><em>with intent.</em></h1><p>Five specialists. One voice. Your work moves forward.</p></div>
+        <div class="hero-orbit" aria-hidden="true"><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div><div class="orbit-core">NX</div><span class="orbit-dot dot-a"></span><span class="orbit-dot dot-b"></span><span class="orbit-dot dot-c"></span></div>
       </section>
-      <section class="response-panel"><div class="response-heading"><div><div class="eyebrow">LIVE AGENT RESPONSE</div><h3 id="response-agent">Awaiting your command</h3></div><span id="response-provider">VOICE FIRST</span></div><div id="agent-output" class="response-body">When you speak, the assigned specialist will respond here and read the answer aloud.</div></section>
-      <section class="activity-panel"><div class="response-heading"><div><div class="eyebrow">OPERATIONS LOG</div><h3>Recent tasks</h3></div><span id="task-count">0 ITEMS</span></div><div id="tasks" class="task-list">No tasks recorded yet.</div></section>
+
+      <section class="section-block team-section">
+        <div class="section-title"><div><span class="eyebrow">THE CREW</span><h2>Meet your specialists</h2></div><span class="section-note">CALL THEM BY NICKNAME</span></div>
+        <div class="team-grid" id="agents"></div>
+      </section>
+
+      <section class="command-card">
+        <div class="command-top"><div><span class="eyebrow">VOICE COMMAND / LIVE INPUT</span><h2>I'm listening<span class="title-period">.</span></h2><p>Talk naturally. Call an agent by name, or let HQ route your request.</p></div><div class="listen-status" id="voice-state"><i></i><span>STANDBY</span></div></div>
+        <div class="voice-stage">
+          <div class="sound-bars" id="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button id="mic-button" class="mic-button" type="button" aria-label="Start listening"><span class="mic-glyph">⌁</span><span class="mic-halo"></span></button>
+          <div class="mic-caption" id="mic-caption">TAP TO SPEAK</div>
+        </div>
+        <div class="transcript-wrap"><span>YOU SAID</span><div id="transcript">Your voice command will appear here.</div></div>
+        <div class="command-actions"><button id="language-button" class="subtle-button" type="button">বাংলা · BN</button><button id="stop-speaking" class="subtle-button" type="button">■ Stop voice</button><button id="text-toggle" class="subtle-button" type="button">⌨ Type command</button></div>
+        <form id="text-form" class="text-command" hidden><textarea id="command-text" rows="2" placeholder="Tell your team what needs to happen…"></textarea><button type="submit" class="primary-button">Send command ↗</button></form>
+      </section>
+
+      <section class="response-card">
+        <div class="response-meta"><div><span class="eyebrow">AGENT RESPONSE</span><h3 id="response-agent">Awaiting your command</h3></div><div class="response-tools"><span id="response-provider">VOICE READY</span><button id="replay-response" class="replay-button" type="button" aria-label="Replay spoken response" title="Replay response">↻</button></div></div>
+        <div id="agent-output" class="response-body">Your assigned specialist will answer here and read the response aloud.</div>
+      </section>
+
+      <section class="section-block activity-section">
+        <div class="section-title"><div><span class="eyebrow">ACTIVITY STREAM</span><h2>Recent operations</h2></div><span id="task-count" class="section-note">0 TASKS</span></div>
+        <div id="tasks" class="task-list"><div class="empty-state">No operations yet. Give your team its first command.</div></div>
+      </section>
     </section>
-    <footer><span>NETHEREX AI HQ</span><span>PRIVATE INSTANCE · VOICE INTERFACE</span></footer>
+    <footer><span>© NETHEREX AI HQ</span><span>BUILT FOR FOCUS · RUN WITH INTENT</span></footer>
   </main>
 </div>
 <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
-</body></html>
+</body>
+</html>
